@@ -1,0 +1,87 @@
+{
+  "_comment": "Synthetic answer built from Trafikverket's XSD field names (Situation 1.5, RoadCondition 1.2, FerryRoute 1.2). Replace with a recorded response once a key is available.",
+  "RESPONSE": {
+    "RESULT": [
+      {
+        "Situation": [
+          {
+            "Id": "SE_STA_TRISSID_1_100", "Deleted": false, "VersionTime": "2026-12-06T08:00:00.000+01:00",
+            "Deviation": [
+              {
+                "Id": "d100", "MessageType": "Vägarbete", "MessageTypeValue": "MaintenanceWorks",
+                "MessageCode": "Beläggningsarbete", "MessageCodeValue": "resurfacingWork",
+                "SeverityCode": 2, "SeverityText": "Liten påverkan", "RoadNumber": "Väg 70", "RoadNumberNumeric": 70,
+                "StartTime": "2026-12-01T07:00:00.000+01:00", "EndTime": "2026-12-20T18:00:00.000+01:00",
+                "Geometry": {
+                  "Point": { "WGS84": "POINT (15.00000 60.02000)" },
+                  "Line": { "WGS84": "LINESTRING (15.00000 60.02000, 15.00010 60.02500, 15.00020 60.03000)" }
+                }
+              }
+            ]
+          },
+          {
+            "Id": "SE_STA_TRISSID_1_200", "Deleted": false, "VersionTime": "2026-12-06T11:40:00.000+01:00",
+            "Deviation": [
+              {
+                "Id": "d201", "MessageType": "Restriktion", "MessageCode": "Körfält avstängt", "SeverityCode": 4,
+                "SeverityText": "Stor påverkan", "RoadNumber": "E45",
+                "Geometry": { "Point": { "WGS84": "POINT (15.00000 60.06000)" } }
+              },
+              {
+                "Id": "d202", "MessageType": "Olycka", "MessageCode": "Flera fordon", "SeverityCode": 5,
+                "SeverityText": "Mycket stor påverkan", "RoadNumber": "E45",
+                "Geometry": { "Point": { "WGS84": "POINT (15.00000 60.06000)" } }
+              }
+            ]
+          },
+          {
+            "Id": "SE_STA_TRISSID_1_300", "Deleted": false,
+            "Deviation": [
+              { "Id": "d300", "MessageType": "Hinder", "MessageCode": "Djur på vägen", "MessageCodeValue": "animalPresenceObstruction",
+                "SeverityCode": 4, "RoadNumber": "Väg 70", "Geometry": { "Point": { "WGS84": "POINT (15.00000 60.04000)" } } }
+            ]
+          },
+          {
+            "Id": "SE_STA_TRISSID_1_400", "Deleted": false,
+            "Deviation": [
+              { "Id": "d400", "MessageType": "Restriktion", "MessageCode": "Vägen avstängd", "SeverityCode": 5,
+                "RoadNumber": "Väg 70", "Geometry": { "Point": { "WGS84": "POINT (15.00000 60.08000)" } } }
+            ]
+          },
+          {
+            "Id": "SE_STA_TRISSID_1_500", "Deleted": false,
+            "Deviation": [
+              { "Id": "d500", "MessageType": "Vägarbete", "MessageCode": "Vägarbete", "SeverityCode": 1, "SeverityText": "Ingen påverkan",
+                "RoadNumber": "Väg 70", "Geometry": { "Point": { "WGS84": "POINT (15.00000 60.01000)" } } }
+            ]
+          },
+          {
+            "Id": "SE_STA_TRISSID_1_600", "Deleted": false,
+            "Deviation": [
+              { "Id": "d600", "MessageType": "Olycka", "MessageCode": "Singelolycka", "SeverityCode": 4,
+                "EndTime": "2026-12-05T10:00:00.000+01:00", "Geometry": { "Point": { "WGS84": "POINT (15.00000 60.01500)" } } }
+            ]
+          }
+        ]
+      },
+      {
+        "RoadCondition": [
+          {
+            "Id": "RC1", "Deleted": false, "ConditionCode": 3, "ConditionText": "Mycket besvärligt", "RoadNumber": "Länsväg 293",
+            "Warning": ["Risk för halka"], "Cause": ["Underkylt regn"], "ModifiedTime": "2026-12-06T09:00:00.000+01:00",
+            "Geometry": { "WGS84": "LINESTRING (15.10000 60.10000, 15.20000 60.12000)" }
+          },
+          {
+            "Id": "RC2", "Deleted": false, "ConditionCode": 1, "ConditionText": "Normalt",
+            "Geometry": { "WGS84": "LINESTRING (15.10000 60.10000, 15.20000 60.12000)" }
+          }
+        ]
+      },
+      {
+        "FerryRoute": [
+          { "Id": "10", "Name": "Vaxholmsleden", "Deleted": false, "Geometry": { "WGS84": "LINESTRING (18.35 59.40, 18.36 59.41)" } }
+        ]
+      }
+    ]
+  }
+}

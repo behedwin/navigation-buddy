@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Road edges converging towards the horizon -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4FD1C5"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M36,78 L50,40 M72,78 L58,40" />
+    <!-- Centre dashes -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E6E8EB"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,76 L54,70 M54,64 L54,59 M54,54 L54,50" />
+    <!-- Sound waves rising from the horizon -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4FD1C5"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M47,35 A9,9 0 0,1 61,35 M42,30 A15,15 0 0,1 66,30" />
+</vector>

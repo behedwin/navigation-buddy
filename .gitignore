@@ -1,0 +1,29 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Secrets: never commit
+secrets.properties
+keystore.properties
+*.jks
+*.keystore
+!debug.keystore.placeholder
+
+# IDE
+.idea/
+/app/build
+/app/release
+*.apk
+*.aab
