@@ -45,7 +45,6 @@ data class LookaheadSnapshot(
   val path: List<GeoPoint>,
   val sector: List<GeoPoint>,
   val widthM: Double,
-  val roadSegments: List<List<GeoPoint>> = emptyList(),
 )
 
 data class CandidateSnapshot(

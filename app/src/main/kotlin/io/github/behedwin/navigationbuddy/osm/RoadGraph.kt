@@ -83,18 +83,6 @@ class RoadGraph(
 
   fun point(id: Long): GeoPoint? = pos[id]
 
-  /** Segments within roughly [radiusM] of [p], for drawing. */
-  fun segmentsNear(p: GeoPoint, radiusM: Double): List<Pair<GeoPoint, GeoPoint>> {
-    val seen = HashSet<Seg>()
-    val r = (radiusM / 200).toInt() + 1
-    val y0 = cy(p.lat); val x0 = cx(p.lon)
-    val res = ArrayList<Pair<GeoPoint, GeoPoint>>()
-    for (y in y0 - r..y0 + r) for (x in x0 - r..x0 + r) {
-      grid[cellKey(y, x)]?.forEach { s -> if (seen.add(s)) res.add(pos[s.a]!! to pos[s.b]!!) }
-    }
-    return res
-  }
-
   /**
    * Snaps [p] to the closest road whose direction agrees with [headingDeg]. [preferWay] gives
    * hysteresis so we don't flip between parallel roads.

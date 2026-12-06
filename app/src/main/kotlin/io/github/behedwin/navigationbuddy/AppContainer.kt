@@ -145,8 +145,6 @@ class AppContainer(val context: Context) {
     }
   }
 
-  /** Set while the debug map is on screen, so the ride collects road segments for it. */
-  @Volatile var debugMapVisible = false
 }
 
 class NavigationBuddyApp : Application() {

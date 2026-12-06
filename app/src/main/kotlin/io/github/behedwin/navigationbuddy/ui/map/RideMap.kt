@@ -121,10 +121,15 @@ private fun scaleFor(w: Float, h: Float, radiusM: Float) = min(w, h) / 2f / radi
  * What the app sees, north up: the roads around you, the way ahead with its corridor and cone,
  * and the places and alerts it is considering. Works without a ride too: then it shows where you
  * are and the roads around. Pinch or double-tap to zoom, drag to look around, tap a point to
- * select it.
+ * select it. [colorOf] colours the points (the debug screen colours them by source).
  */
 @Composable
-fun RideMap(state: RideState, modifier: Modifier = Modifier, onSelect: (CandidateSnapshot) -> Unit = {}) {
+fun RideMap(
+  state: RideState,
+  modifier: Modifier = Modifier,
+  colorOf: (CandidateSnapshot) -> Color = ::pointColor,
+  onSelect: (CandidateSnapshot) -> Unit = {},
+) {
   val ctx = LocalContext.current
   val container = remember { ctx.app.container }
   val settings by container.settings.settings.collectAsStateWithLifecycle()
@@ -183,6 +188,7 @@ fun RideMap(state: RideState, modifier: Modifier = Modifier, onSelect: (Candidat
 
   val tapRadiusPx = with(LocalDensity.current) { 28.dp.toPx() }
   val current by rememberUpdatedState(state)
+  val color by rememberUpdatedState(colorOf)
   val select by rememberUpdatedState(onSelect)
   val currentOrigin by rememberUpdatedState(origin)
 
@@ -262,7 +268,7 @@ fun RideMap(state: RideState, modifier: Modifier = Modifier, onSelect: (Candidat
         (state.candidates + state.alerts).sortedBy { it.alert }.forEach { item ->
           val at = v.screen(item.point)
           val told = item.stage == Stage.TOLD
-          drawCircle(pointColor(item), radius = if (told) 7f else 12f, center = at)
+          drawCircle(color(item), radius = if (told) 7f else 12f, center = at)
           when (item.stage) {
             Stage.READY -> drawCircle(Color.White, radius = 17f, center = at, style = Stroke(3f))
             Stage.WRITING -> drawCircle(Color.White.copy(alpha = 0.6f), radius = 17f, center = at, style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))))

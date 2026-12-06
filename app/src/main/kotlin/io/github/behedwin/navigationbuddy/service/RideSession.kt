@@ -278,7 +278,6 @@ class RideSession(
             path = cc.path,
             sector = cc.sectors.firstOrNull()?.polygon() ?: emptyList(),
             widthM = cc.bufferM,
-            roadSegments = if (c.debugMapVisible) c.roadNetwork.graph(settings.ride.includePaths)?.segmentsNear(fix.point, 2_500.0)?.map { s -> listOf(s.first, s.second) } ?: emptyList() else emptyList(),
           )
         },
         problems = it.problems.toMutableSet().apply {
