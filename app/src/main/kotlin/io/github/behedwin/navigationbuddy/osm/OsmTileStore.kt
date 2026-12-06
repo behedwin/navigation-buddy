@@ -5,7 +5,13 @@ import io.github.behedwin.navigationbuddy.net.fetch
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import java.io.File
 
 /**
@@ -46,6 +52,39 @@ class OverpassFetcher(
       "https://overpass.private.coffee/api/interpreter",
       "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     )
+  }
+}
+
+/**
+ * Lets several stores share one fetcher: a tile asked for by two at once is fetched once, and
+ * at most two fetches run together in all (public Overpass servers allow about two per user).
+ */
+class SharedTileFetcher(private val inner: TileFetcher, parallel: Int = 2) : TileFetcher {
+  private val running = HashMap<TileId, CompletableDeferred<String>>()
+  private val permits = Semaphore(parallel)
+
+  override suspend fun fetch(tile: TileId): String {
+    while (true) {
+      val (result, mine) = synchronized(this) {
+        running[tile]?.let { it to false } ?: CompletableDeferred<String>().also { running[tile] = it }.let { it to true }
+      }
+      if (!mine) {
+        try {
+          return result.await()
+        } catch (e: CancellationException) {
+          currentCoroutineContext().ensureActive()
+          continue // The one fetching it was stopped: fetch it ourselves.
+        }
+      }
+      try {
+        return permits.withPermit { inner.fetch(tile) }.also { result.complete(it) }
+      } catch (e: Throwable) {
+        result.completeExceptionally(e)
+        throw e
+      } finally {
+        synchronized(this) { running.remove(tile) }
+      }
+    }
   }
 }
 

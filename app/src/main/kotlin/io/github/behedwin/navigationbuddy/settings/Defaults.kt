@@ -175,9 +175,30 @@ object Defaults {
   /** Meters from the centre to the nearest edge when the map opens. */
   const val MAP_START_RADIUS_M = 1_500f
   const val MAP_MIN_RADIUS_M = 200f
-  const val MAP_MAX_RADIUS_M = 15_000f
-  /** Road tiles are fetched this far around the map's centre (also when no ride runs). */
-  const val MAP_FETCH_RADIUS_M = 3_000.0
+  /** Far enough out to see all of Sweden. */
+  const val MAP_MAX_RADIUS_M = 800_000f
+  /** Roads are loaded for the whole visible area when zoomed in at least this far (also when no ride runs). */
+  const val MAP_LOAD_MAX_RADIUS_M = 4_000f
+  /**
+   * Zoomed out between these, the loaded roads fade out and the overview map's coasts and lakes
+   * fade in (they are too coarse to show together). Town names show from [MAP_LOAD_MAX_RADIUS_M].
+   */
+  const val MAP_COAST_FADE_START_M = 30_000f
+  const val MAP_COAST_FADE_END_M = 45_000f
+  /** The map waits this long after you stop moving it before it loads roads. */
+  const val MAP_LOAD_DELAY_MS = 600L
+  /** Most road tiles loaded for one view (fair use of the public Overpass servers). */
+  const val MAP_LOAD_MAX_TILES = 12
+  /** How often the map asks again for roads that failed to load while they are still in view. */
+  const val MAP_LOAD_RETRY_MS = 10_000L
+  /** Road tiles the map keeps in memory (lines only, about 5 x 5 km each). */
+  const val MAP_TILES_IN_MEMORY = 100
+  /** The map's coordinates are recentred when the view is this far from their origin. */
+  const val MAP_REORIGIN_M = 40_000.0
+  /** Where the map opens when it has no position: all of Sweden. */
+  const val MAP_OVERVIEW_LAT = 62.5
+  const val MAP_OVERVIEW_LON = 16.5
+  const val MAP_OVERVIEW_RADIUS_M = 700_000f
 
   // Phone voices.
   /** The country whose voices are listed first for each spoken language. */

@@ -436,6 +436,9 @@
   <string name="map_zoom_in">Zoom in</string>
   <string name="map_zoom_out">Zoom out</string>
   <string name="map_recenter">Back to my position</string>
+  <string name="map_zoom_to_load">Zoom in to see the roads</string>
+  <string name="map_loading">Loading roads…</string>
+  <string name="map_load_retry">The map server is busy, trying again…</string>
   <string name="home_stories_off">Alerts only (stories are off under Settings → Content)</string>
   <string name="stories">Stories</string>
   <string name="stories_on">On: stories about places, plus alerts.</string>

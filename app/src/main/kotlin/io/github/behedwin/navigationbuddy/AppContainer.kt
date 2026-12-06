@@ -14,6 +14,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import io.github.behedwin.navigationbuddy.lookahead.TileRoadNetwork
+import io.github.behedwin.navigationbuddy.geo.BaseMap
+import io.github.behedwin.navigationbuddy.osm.RoadLines
+import io.github.behedwin.navigationbuddy.osm.SharedTileFetcher
 import io.github.behedwin.navigationbuddy.osm.TileFetcher
 import io.github.behedwin.navigationbuddy.osm.TileStore
 import io.github.behedwin.navigationbuddy.osm.osmTileStore
@@ -45,6 +48,7 @@ import io.github.behedwin.navigationbuddy.speech.AndroidTtsSynthesizer
 import io.github.behedwin.navigationbuddy.speech.AzureSpeech
 import io.github.behedwin.navigationbuddy.speech.ElevenLabsSpeech
 import io.github.behedwin.navigationbuddy.speech.SpeechSynthesizer
+import io.github.behedwin.navigationbuddy.util.Log
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.io.File
@@ -66,11 +70,21 @@ class AppContainer(val context: Context) {
   /** Overpass queries can take a while on busy servers. */
   private val overpassHttp: OkHttpClient = http.newBuilder()
     .readTimeout(90, TimeUnit.SECONDS).callTimeout(100, TimeUnit.SECONDS).build()
-  val osmTiles = osmTileStore(
-    OverpassFetcher(overpassHttp) { settings.settings.value.content.overpassUrl },
-    File(context.cacheDir, "osm"),
-    scope,
+  private val overpass = SharedTileFetcher(OverpassFetcher(overpassHttp) { settings.settings.value.content.overpassUrl })
+  val osmTiles = osmTileStore(overpass, File(context.cacheDir, "osm"), scope)
+  /**
+   * The home map's roads: same fetcher and disk cache as [osmTiles], but only the lines are
+   * kept, and looking around the map never pushes the ride's tiles out of memory.
+   */
+  val mapTiles = TileStore(
+    "MapTiles", overpass, RoadLines::decode, File(context.cacheDir, "osm"), scope,
+    maxInMemory = Defaults.MAP_TILES_IN_MEMORY,
   )
+  /** The built-in overview map (coasts, lakes, towns). */
+  val baseMap: BaseMap by lazy {
+    runCatching { BaseMap.parse(context.assets.open("basemap.json").bufferedReader().use { it.readText() }) }
+      .getOrElse { Log.e("AppContainer", "Could not read the overview map", it); BaseMap.EMPTY }
+  }
   val roadNetwork = TileRoadNetwork(osmTiles)
 
   private fun poiStore(id: String, fetcher: TileFetcher) =

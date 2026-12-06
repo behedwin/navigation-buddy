@@ -74,4 +74,21 @@ class TileStoreTest {
     assertEquals("DATA FOR 1218_150", s.get(tile))
     assertNull(s.lastError.value)
   }
+
+  @Test fun `focus stops fetching tiles the map moved away from`() = runBlocking {
+    val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+    val asked = ArrayList<TileId>()
+    val f = TileFetcher { t -> asked.add(t); gate.await(); "data for $t" }
+    val a = store(f)
+    val other = TileId(1218, 151)
+    a.request(listOf(tile))
+    assertTrue(a.busy.value)
+    a.focus(listOf(other))
+    gate.complete(Unit)
+    a.awaitIdle()
+    assertTrue(a.has(other))
+    assertTrue(!a.has(tile))
+    assertTrue(!a.busy.value)
+    assertTrue(other in asked)
+  }
 }

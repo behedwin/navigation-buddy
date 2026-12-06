@@ -50,6 +50,10 @@ class TileStore<T : Any>(
   private val mutableVersion = MutableStateFlow(0)
   val version: StateFlow<Int> = mutableVersion
 
+  private val mutableBusy = MutableStateFlow(false)
+  /** True while tiles asked for with [request] are still on their way. */
+  val busy: StateFlow<Boolean> = mutableBusy
+
   /** Last network problem, cleared on success. */
   val lastError = MutableStateFlow<NetError?>(null)
 
@@ -63,15 +67,27 @@ class TileStore<T : Any>(
   fun request(tiles: Collection<TileId>) {
     for (t in tiles) {
       synchronized(this) {
-        if (memory.containsKey(t) || inFlight.containsKey(t)) return@synchronized
+        // Reading the tile also marks it as recently used, so tiles still wanted stay in memory.
+        if (memory[t] != null || inFlight.containsKey(t)) return@synchronized
         val until = failedUntil[t]
         if (until != null && clock.nowMs() < until) return@synchronized
         // Registered before it starts, so a job that finishes at once still clears its entry.
         val job = scope.launch(start = CoroutineStart.LAZY) { load(t) }
         inFlight[t] = job
+        mutableBusy.value = true
         job.start()
       }
     }
+  }
+
+  /**
+   * Like [request], but also stops fetching tiles asked for earlier that are not in [tiles]
+   * (the map has moved on), so what is on screen now comes first.
+   */
+  fun focus(tiles: Collection<TileId>) {
+    val keep = tiles.toSet()
+    synchronized(this) { inFlight.filterKeys { it !in keep }.values.forEach { it.cancel() } }
+    request(tiles)
   }
 
   /** Loads a tile and waits for it (used by GPX prefetch and tests). */
@@ -107,7 +123,10 @@ class TileStore<T : Any>(
       synchronized(this) { failedUntil[t] = clock.nowMs() + 60_000 }
       return null
     } finally {
-      synchronized(this) { inFlight.remove(t) }
+      synchronized(this) {
+        inFlight.remove(t)
+        mutableBusy.value = inFlight.isNotEmpty()
+      }
     }
   }
 
@@ -126,7 +145,8 @@ class TileStore<T : Any>(
     val f = file(t) ?: return@withContext
     runCatching {
       f.parentFile?.mkdirs()
-      val tmp = File(f.parentFile, f.name + ".tmp")
+      // Two stores share the road cache, so each write gets its own temporary file.
+      val tmp = File.createTempFile(f.name, ".tmp", f.parentFile)
       GZIPOutputStream(tmp.outputStream()).bufferedWriter().use { it.write(text) }
       if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
     }.onFailure { Log.w(name, "Could not cache tile $t", it) }

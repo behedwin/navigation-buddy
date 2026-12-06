@@ -434,6 +434,9 @@
   <string name="map_zoom_in">Zooma in</string>
   <string name="map_zoom_out">Zooma ut</string>
   <string name="map_recenter">Tillbaka till min position</string>
+  <string name="map_zoom_to_load">Zooma in för att se vägarna</string>
+  <string name="map_loading">Laddar vägar…</string>
+  <string name="map_load_retry">Kartservern är upptagen, försöker igen…</string>
   <string name="home_stories_off">Bara varningar (berättelser är av under Inställningar → Innehåll)</string>
   <string name="stories">Berättelser</string>
   <string name="stories_on">På: berättelser om platser, plus varningar.</string>
