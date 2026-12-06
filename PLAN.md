@@ -153,7 +153,7 @@ Varje kategori kan slås av eller på och har en **vikt** (Låg / Normal / Hög)
 ### 4.4 Varningar och info
 
 - **Formulering** (inställning): **Fast mall** (standard: snabb, gratis och kan inte bli fel i fakta) eller **AI-formulerad**. Vid fel eller tom kostnadspott används alltid mallen.
-- **Får avbryta berättelse** (inställning, standard Ja): berättelsen tonas ned, varningen spelas upp, och berättelsen återupptas från den avbrutna meningen om platsen fortfarande är aktuell. Annars kastas den.
+- **Får avbryta berättelse** (inställning, standard Ja): berättelsen tonas ned, varningen spelas upp, och berättelsen återupptas från den avbrutna meningen om platsen fortfarande är aktuell. Annars kastas den. Ändrat 2026-12-06 efter ägarens test: bara viktiga varningar (fartkamera och viktigare) avbryter. Mindre varningar (trafikljus, tankställen, laddning, färjor, viltområden, väder) väntar tills berättelsen är klar, om inte inställningen **Även mindre varningar** är på. En berättelse som avbröts för högst två minuter sedan läses klart även om man har svängt bort från platsen.
 - **Förvarningsavstånd** per kategori (inställning). Standard: avstängning/olycka 10 km, vägarbete 3 km, färja 15 km, väder 20 km, bränsle 5 km, trafikljus 300 m.
 - Varningar gäller bara sådant som ligger i korridoren eller längs den gissade vägen. Längre bort än korridoren (5 km) räknas en varning om den ligger på samma vägnummer rakt fram, eller på GPX-rutten.
 - Saker som kommer i klump (trafikljus i en korsning, mackar i en ort) läses en gång per sträcka.

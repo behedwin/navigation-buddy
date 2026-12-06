@@ -97,10 +97,21 @@ class GuideTest {
     val gen = NarrationGenerator({ null }, null, { _, _, _ -> "" }, CostTracker(clock, 0.0) {}, Texts, clock)
     val prep = StoryPrep(gen, scope)
     val alerted = ArrayList<String>()
+    /** Whether places count as still ahead (false: we have turned away). */
+    var ahead = true
     val guide = Guide(
       scope, prep, NarrationScheduler(), { s, _ -> File(s) }, player, Texts, { told += it.key }, clock,
-      alertText = { d, _ -> "Warning ${d.alert.id}." }, onAlert = { alerted += it.alert.id },
+      alertText = { d, _ -> "Warning ${d.alert.id}." }, onAlert = { alerted += it.alert.id }, stillAhead = { ahead },
     )
+
+    /** Starts a three-sentence story about [r]. */
+    fun startLong(r: RankedPoi) {
+      ready(r)
+      val long = prep.get(r.poi.key)!!.copy(text = "Ett. Två. Tre.")
+      val field = StoryPrep::class.java.getDeclaredField("ready").apply { isAccessible = true }
+      @Suppress("UNCHECKED_CAST") (field.get(prep) as MutableMap<String, Narration>)[r.poi.key] = long
+      guide.tick(listOf(r), settings, "sv", false, false)
+    }
     val settings = Settings()
 
     /** Puts a text ready for [r] (template, since there is no AI). */
@@ -274,6 +285,59 @@ class GuideTest {
     g.guide.tick(emptyList(), s, "sv", paused = true, userPaused = false, alerts = listOf(alert("x")))
     advanceTimeBy(5_000)
     assertEquals(listOf("LEFT 500.", "Kyrkan, church.", "Warning x."), g.player.played)
+  }
+
+  private fun minor(id: String) = DueAlert(Alert(id, "t", AlertType.TRAFFIC_LIGHT, listOf(GeoPoint(60.0, 15.0))), AlertHit(200.0, 0.0, true))
+
+  @Test fun `a minor alert waits for the story instead of cutting it`() = runTest {
+    val g = Rig(this)
+    val r = ranked("Kyrkan", 500.0)
+    g.startLong(r)
+    advanceTimeBy(1_500)
+    g.guide.tick(listOf(r), g.settings, "sv", false, false, alerts = listOf(minor("ljus")))
+    advanceTimeBy(5_000)
+    assertEquals(listOf("LEFT 500.", "Ett.", "Två.", "Tre."), g.player.played)
+    assertTrue(g.alerted.isEmpty())
+    g.guide.tick(emptyList(), g.settings, "sv", false, false, alerts = listOf(minor("ljus")))
+    advanceTimeBy(3_000)
+    assertEquals("Warning ljus.", g.player.played.last())
+  }
+
+  @Test fun `minor alerts may interrupt when the user allows it`() = runTest {
+    val g = Rig(this)
+    val s = g.settings.copy(alerts = g.settings.alerts.copy(minorMayInterrupt = true))
+    val r = ranked("Kyrkan", 500.0)
+    g.startLong(r)
+    advanceTimeBy(1_500)
+    g.guide.tick(listOf(r), s, "sv", false, false, alerts = listOf(minor("ljus")))
+    advanceTimeBy(1_500)
+    assertEquals(listOf("LEFT 500.", "Warning ljus."), g.player.played)
+  }
+
+  @Test fun `a story cut by an alert is finished even after turning away`() = runTest {
+    val g = Rig(this)
+    val r = ranked("Kyrkan", 500.0)
+    g.startLong(r)
+    advanceTimeBy(2_500) // prefix and "Ett." played
+    g.guide.tick(listOf(r), g.settings, "sv", false, false, alerts = listOf(alert("x")))
+    advanceTimeBy(1_500)
+    g.ahead = false // we turned at the junction: the place is no longer ahead
+    g.guide.tick(emptyList(), g.settings, "sv", false, false)
+    advanceTimeBy(5_000)
+    assertEquals(listOf("LEFT 500.", "Ett.", "Warning x.", "Två.", "Tre."), g.player.played)
+  }
+
+  @Test fun `a story paused long ago is dropped once the place is behind`() = runTest {
+    val g = Rig(this)
+    val r = ranked("Kyrkan", 500.0)
+    g.startLong(r)
+    advanceTimeBy(2_500)
+    g.guide.pause()
+    advanceTimeBy(10 * 60_000)
+    g.ahead = false
+    g.guide.tick(emptyList(), g.settings, "sv", false, false)
+    advanceTimeBy(5_000)
+    assertEquals(listOf("LEFT 500.", "Ett."), g.player.played)
   }
 
   @Test fun `sentence split`() {

@@ -243,6 +243,9 @@
   <string name="alert_interrupt">Alerts may interrupt</string>
   <string name="alert_interrupt_summary">A story pauses for an alert and resumes after</string>
   <string name="alert_interrupt_info">When off, an alert waits until the current story has finished.</string>
+  <string name="alert_interrupt_minor">Minor alerts too</string>
+  <string name="alert_interrupt_minor_summary">Traffic lights, fuel, charging, ferries, wildlife zones and weather</string>
+  <string name="alert_interrupt_minor_info">When off, these wait until the story has finished. Accidents, closures, road works, slippery roads and speed cameras always may interrupt.</string>
   <string name="lead_distance">Tell in advance</string>
   <string name="trafikverket_key_title">Trafikverket</string>
   <string name="trafikverket_key">Trafikverket API key</string>

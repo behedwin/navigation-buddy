@@ -249,6 +249,10 @@ private fun AlertSettingsScreen(onBack: () -> Unit) {
       SwitchRow(stringResource(R.string.alert_interrupt), stringResource(R.string.alert_interrupt_summary), stringResource(R.string.alert_interrupt_info), s.alerts.mayInterrupt, { on ->
         edit { it.copy(alerts = it.alerts.copy(mayInterrupt = on)) }
       })
+      SwitchRow(
+        stringResource(R.string.alert_interrupt_minor), stringResource(R.string.alert_interrupt_minor_summary), stringResource(R.string.alert_interrupt_minor_info),
+        s.alerts.minorMayInterrupt, { on -> edit { it.copy(alerts = it.alerts.copy(minorMayInterrupt = on)) } }, enabled = s.alerts.mayInterrupt,
+      )
     }
     section(R.string.status_section) {
       val st = s.alerts.status

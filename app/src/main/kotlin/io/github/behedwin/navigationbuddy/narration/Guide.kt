@@ -4,6 +4,7 @@ import io.github.behedwin.navigationbuddy.alerts.DueAlert
 import io.github.behedwin.navigationbuddy.audio.AudioPlayer
 import io.github.behedwin.navigationbuddy.poi.Poi
 import io.github.behedwin.navigationbuddy.poi.RankedPoi
+import io.github.behedwin.navigationbuddy.settings.Defaults
 import io.github.behedwin.navigationbuddy.settings.Settings
 import io.github.behedwin.navigationbuddy.speech.SpeechEngine
 import io.github.behedwin.navigationbuddy.util.Clock
@@ -54,6 +55,8 @@ class Guide(
     val clips = ArrayList<File>()
     @Volatile var next = 0
     @Volatile var skipped = false
+    /** When it was cut short (by an alert or a pause). */
+    var interruptedAtMs = 0L
     val isAlert get() = alert != null
   }
 
@@ -87,8 +90,11 @@ class Guide(
       val cur = current
       if (busy && cur != null) {
         if (cur.isAlert || !settings.alerts.mayInterrupt) return
+        // Minor alerts (a traffic light, a fuel station) wait for the story instead of cutting it.
+        if (alert.alert.type.priority < Defaults.ALERT_INTERRUPT_MIN_PRIORITY && !settings.alerts.minorMayInterrupt) return
         // The story is cut short and continues after the alert (a status report is just dropped).
-        if (!cur.info) interrupted = cur
+        if (!cur.info) interrupt(cur)
+        Log.i(TAG, "Interrupted by alert ${alert.alert.type}")
       }
       onAlert(alert)
       start(Playback("alert:" + alert.alert.id, alert.alert.name ?: alert.alert.type.name, null, lang, alert), newStory = false)
@@ -98,12 +104,16 @@ class Guide(
     // A story cut short by a pause or an alert continues first.
     interrupted?.let { pb ->
       interrupted = null
-      if (pb.poi != null && (ranked.any { it.poi.key == pb.key } || stillAhead(pb.poi))) {
+      // Finished if cut short a moment ago (even if we turned away since), or if the place is still ahead.
+      val recent = clock.nowMs() - pb.interruptedAtMs <= Defaults.RESUME_INTERRUPTED_WITHIN_MS
+      if (pb.poi != null && (recent || ranked.any { it.poi.key == pb.key } || stillAhead(pb.poi))) {
         // The spoken direction is out of date by now: continue with the story itself.
         if (pb.next == 0) pb.next = 1
         start(pb, newStory = false)
         return
       }
+      Log.i(TAG, "Interrupted story dropped: no longer ahead")
+      scheduler.storyEnded(clock.nowMs())
     }
     if (paused) return
     val r = scheduler.pick(ranked, settings.density, clock.nowMs()) { prep.get(it) != null } ?: return
@@ -187,7 +197,7 @@ class Guide(
   /** Tells an alert right away (asked for from the map). A story under it continues afterwards. */
   fun playAlert(d: DueAlert, lang: String) {
     val cur = current
-    if (busy && cur != null && !cur.isAlert && !cur.info) interrupted = cur
+    if (busy && cur != null && !cur.isAlert && !cur.info) interrupt(cur)
     onAlert(d)
     start(Playback("alert:" + d.alert.id, d.alert.name ?: d.alert.type.name, null, lang, d), newStory = false)
   }
@@ -205,8 +215,13 @@ class Guide(
   fun pause() {
     val pb = current ?: return
     // A paused alert is not resumed (it may be out of date by then); the story under it is.
-    if (!pb.isAlert && !pb.info) interrupted = pb
+    if (!pb.isAlert && !pb.info) interrupt(pb)
     job?.cancel()
+  }
+
+  private fun interrupt(pb: Playback) {
+    pb.interruptedAtMs = clock.nowMs()
+    interrupted = pb
   }
 
   /** Drops what is being said. Skipping an alert returns to the story it interrupted. */

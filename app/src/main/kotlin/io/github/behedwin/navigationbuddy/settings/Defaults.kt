@@ -73,6 +73,16 @@ object Defaults {
 
   /** A triggered place whose text is still being written is waited for until it is this close. */
   const val WAIT_FOR_TEXT_UNTIL_M = 250.0
+
+  /**
+   * Alerts at least this important may cut a story short (speed cameras and up). Lesser ones
+   * (traffic lights, fuel, charging, ferries, wildlife zones, weather) wait for the story to end,
+   * unless the user allows them to interrupt too.
+   */
+  const val ALERT_INTERRUPT_MIN_PRIORITY = 4
+
+  /** A story cut short this recently is finished even if we have turned away from the place. */
+  const val RESUME_INTERRUPTED_WITHIN_MS = 120_000L
   /** Directions within this angle of straight ahead are spoken as "ahead". */
   const val AHEAD_ANGLE = 20.0
 

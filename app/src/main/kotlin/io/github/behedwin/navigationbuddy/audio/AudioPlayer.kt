@@ -39,6 +39,7 @@ class AndroidAudioPlayer(context: Context) : AudioPlayer {
   @Volatile private var waiting: CancellableContinuation<Boolean>? = null
 
   private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+    if (change != AudioManager.AUDIOFOCUS_GAIN) Log.i(TAG, "Audio focus change $change")
     when (change) {
       AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> runCatching { current?.pause() }
       AudioManager.AUDIOFOCUS_GAIN -> runCatching { current?.start() }

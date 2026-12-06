@@ -86,6 +86,8 @@ data class NarrationSettings(
 data class AlertSettings(
   val wording: AlertWording = AlertWording.TEMPLATE,
   val mayInterrupt: Boolean = true,
+  /** Also minor alerts (traffic lights, fuel...) may interrupt; otherwise they wait for the story. */
+  val minorMayInterrupt: Boolean = false,
   val status: StatusSettings = StatusSettings(),
 )
 

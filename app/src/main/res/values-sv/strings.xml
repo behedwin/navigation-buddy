@@ -241,6 +241,9 @@
   <string name="alert_interrupt">Varningar får avbryta</string>
   <string name="alert_interrupt_summary">En berättelse pausas för en varning och fortsätter sedan</string>
   <string name="alert_interrupt_info">När det är av väntar varningen tills berättelsen är klar.</string>
+  <string name="alert_interrupt_minor">Även mindre varningar</string>
+  <string name="alert_interrupt_minor_summary">Trafikljus, tankställen, laddning, färjor, viltområden och väder</string>
+  <string name="alert_interrupt_minor_info">När det är av väntar de tills berättelsen är klar. Olyckor, avstängningar, vägarbeten, halka och fartkameror får alltid avbryta.</string>
   <string name="lead_distance">Säg till i förväg</string>
   <string name="trafikverket_key_title">Trafikverket</string>
   <string name="trafikverket_key">API-nyckel för Trafikverket</string>
